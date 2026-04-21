@@ -1,4 +1,20 @@
+import { useState, useEffect } from 'react';
+
 const RickAndMortyCard = ({ character }) => {
+  const [episodes, setEpisodes] = useState([]);
+
+  useEffect(() => {
+    if (character.episode && character.episode.length > 0) {
+      const ids = character.episode.map(url => url.split('/').pop()).join(',');
+      fetch(`https://rickandmortyapi.com/api/episode/${ids}`)
+        .then(res => res.json())
+        .then(data => {
+          setEpisodes(Array.isArray(data) ? data : [data]);
+        })
+        .catch(err => console.error('Error fetching episodes', err));
+    }
+  }, [character.episode]);
+
   return (
     <article
       tabIndex={0}
@@ -47,6 +63,18 @@ const RickAndMortyCard = ({ character }) => {
             {character.type || "No se encontro tipo"}
           </p>
         </div>
+        {episodes.length > 0 && (
+          <div className="mt-4">
+            <h3 className="text-lg font-semibold text-gray-900">Episodes:</h3>
+            <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
+              {episodes.map(ep => (
+                <li key={ep.id}>
+                  <strong>{ep.name}</strong> - {ep.air_date} - {ep.episode}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </article>
   );
